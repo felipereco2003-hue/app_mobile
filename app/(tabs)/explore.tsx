@@ -1,112 +1,183 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+const COLORS = {
+  primary: '#2E7D32',
+  secondary: '#66BB6A',
+  background: '#F1F8E9',
+  card: '#FFFFFF',
+  textDark: '#1B5E20',
+  textLight: '#558B2F',
+  danger: '#C62828',
+};
+
+export default function ExploreScreen() {
+  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const userData = await AsyncStorage.getItem('user');
+      if (userData) setUser(JSON.parse(userData));
+    };
+    fetchUser();
+  }, []);
+
+  const handleLogout = async () => {
+    await AsyncStorage.multiRemove(['token', 'tokenType', 'user']);
+    router.replace('/login');
+  };
+
+  const getInitials = (name: string) => {
+    if (!name) return '?';
+    const parts = name.trim().split(' ');
+    return parts.length === 1
+      ? parts[0][0].toUpperCase()
+      : (parts[0][0] + parts[1][0]).toUpperCase();
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
+    <SafeAreaView style={styles.container} edges={['top']}>
+      
+        <ThemedView style={styles.titleContainer}>
+          <ThemedText type="title" style={{ fontFamily: Fonts.rounded }}>
+            Perfil
+          </ThemedText>
+        </ThemedView>
+
+        {user ? (
+          <ThemedView style={styles.card}>
+            {/* Avatar */}
+            <View style={styles.avatar}>
+              <ThemedText style={styles.avatarText}>
+                {getInitials(user.name)}
+              </ThemedText>
+            </View>
+
+            {/* Nombre */}
+            <ThemedText type="subtitle" style={styles.name}>
+              {user.name}
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+
+            <ThemedText style={styles.email}>{user.email}</ThemedText>
+
+            {/* Info */}
+          
+
+            <View style={styles.infoRow}>
+              <ThemedText style={styles.label}>Institución</ThemedText>
+              <ThemedText style={styles.value}>{user.institution}</ThemedText>
+            </View>
+
+            <View style={styles.infoRow}>
+              <ThemedText style={styles.label}>Estado</ThemedText>
+              <ThemedText
+                style={[
+                  styles.value,
+                  { color: user.isActive ? COLORS.primary : COLORS.danger },
+                ]}
+              >
+                {user.isActive ? 'Activo' : 'Inactivo'}
+              </ThemedText>
+            </View>
+
+            {/* Logout */}
+            <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+              <ThemedText style={styles.logoutText}>
+                Cerrar sesión
+              </ThemedText>
+            </TouchableOpacity>
+          </ThemedView>
+        ) : (
+          <ThemedText style={{ padding: 16 }}>
+            No hay datos de usuario.
+          </ThemedText>
+        )}
+    </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F1F8E9',
+    padding: 16,
+  },
+
   headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
+    height: 180,
+    width: '100%',
     position: 'absolute',
   },
   titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    marginBottom: 24,
+    backgroundColor: 'transparent',
+  },
+  card: {
+    backgroundColor: COLORS.card,
+    borderRadius: 20,
+    padding: 24,
+    marginHorizontal: 16,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  avatarText: {
+    color: '#fff',
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+  name: {
+    color: COLORS.textDark,
+    marginTop: 4,
+  },
+  email: {
+    color: COLORS.textLight,
+    marginBottom: 20,
+  },
+  infoRow: {
+    width: '100%',
+    marginBottom: 12,
+  },
+  label: {
+    fontSize: 12,
+    color: COLORS.textLight,
+  },
+  value: {
+    fontSize: 14,
+    color: COLORS.textDark,
+    fontWeight: '600',
+  },
+  logoutBtn: {
+    marginTop: 24,
+    width: '100%',
+    backgroundColor: COLORS.danger,
+    borderRadius: 12,
+  },
+  logoutText: {
+    color: '#fff',
+    textAlign: 'center',
+    padding: 14,
+    fontWeight: 'bold',
   },
 });
