@@ -3,7 +3,7 @@
  */
 import axios, { AxiosInstance } from 'axios';
 
-export const API_BASE_URL = 'http://172.30.0.188:3000';
+export const API_BASE_URL = 'http://192.168.2.8:3000';
 
 // Crear instancia de axios
 export const apiClient: AxiosInstance = axios.create({
